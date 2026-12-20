@@ -1,0 +1,62 @@
+
+# =====================================
+# Terraform state files
+# =====================================
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Terraform working directory
+.terraform/
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Terraform plan files
+*.tfplan
+tfplan
+tfplan.*
+
+# =====================================
+# Sensitive Terraform variables
+# =====================================
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+
+# =====================================
+# SSH private keys
+# =====================================
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# =====================================
+# Application secrets
+# =====================================
+.env
+.env.*
+!.env.example
+secrets.yml
+vault-password.txt
+
+# =====================================
+# Editor and OS files
+# =====================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Terraform override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+
+# Local database secrets
+**/group_vars/vault.yml

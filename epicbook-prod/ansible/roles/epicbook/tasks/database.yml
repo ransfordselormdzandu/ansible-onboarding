@@ -1,0 +1,52 @@
+
+---
+- name: Check whether database was initialized
+  ansible.builtin.stat:
+    path: "{{ app_dir }}/.db_initialized"
+  register: epicbook_db_marker
+
+- name: Initialize EpicBook database
+  when: not epicbook_db_marker.stat.exists
+  block:
+    - name: Create temporary MySQL credentials file
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .cnf
+      register: mysql_credentials
+      no_log: true
+
+    - name: Write temporary MySQL credentials
+      ansible.builtin.template:
+        src: mysql-client.cnf.j2
+        dest: "{{ mysql_credentials.path }}"
+        mode: "0600"
+      no_log: true
+
+    - name: Import schema and seed data
+      ansible.builtin.shell: |
+        set -e
+        mysql --defaults-extra-file="{{ mysql_credentials.path }}" \
+          < "{{ app_dir }}/db/BuyTheBook_Schema.sql"
+        mysql --defaults-extra-file="{{ mysql_credentials.path }}" \
+          < "{{ app_dir }}/db/author_seed.sql"
+        mysql --defaults-extra-file="{{ mysql_credentials.path }}" \
+          < "{{ app_dir }}/db/books_seed.sql"
+      args:
+        executable: /bin/bash
+      no_log: true
+
+    - name: Mark database initialization as complete
+      ansible.builtin.file:
+        path: "{{ app_dir }}/.db_initialized"
+        state: touch
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0644"
+
+  always:
+    - name: Remove temporary MySQL credentials
+      ansible.builtin.file:
+        path: "{{ mysql_credentials.path }}"
+        state: absent
+      when: mysql_credentials.path is defined
+      no_log: true

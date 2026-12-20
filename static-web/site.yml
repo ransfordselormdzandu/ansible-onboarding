@@ -1,0 +1,72 @@
+
+- name: Install and configure Nginx on web servers
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Update APT package cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+
+
+
+- name: Deploy static website to web servers
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Copy static website to Nginx document root
+      ansible.builtin.copy:
+        src: files/index.html
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: "0644"
+      notify: Reload Nginx
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+
+
+- name: Verify both websites from the Ansible controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: Check HTTP response from each web server
+      ansible.builtin.uri:
+        url: "http://{{ hostvars[item].ansible_host }}"
+        method: GET
+        status_code: 200
+      loop: "{{ groups['web'] }}"
+      register: website_checks
+
+    - name: Assert each website returned HTTP 200
+      ansible.builtin.assert:
+        that:
+          - item.status == 200
+        success_msg: "{{ item.item }} returned HTTP {{ item.status }} - SUCCESS"
+        fail_msg: "{{ item.item }} returned an unexpected HTTP status"
+      loop: "{{ website_checks.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+

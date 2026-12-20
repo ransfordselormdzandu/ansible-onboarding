@@ -1,0 +1,51 @@
+# Python virtual environment
+.venv/
+ 
+# Python cache files
+__pycache__/
+*.pyc
+ 
+# Ansible local files
+.ansible/
+*.retry
+ 
+# Tool cache files
+.cache/
+ 
+# Operating-system files
+.DS_Store
+ 
+# Private keys
+id_rsa
+id_ed25519
+*.pem
+*.key
+
+# Terraform working directory
+.terraform/
+ 
+# Terraform state files
+*.tfstate
+*.tfstate.*
+ 
+# Saved Terraform plans
+*.tfplan
+ 
+# Terraform crash logs
+crash.log
+crash.*.log
+
+
+theepicbook/
+infra-epicbook/
+epicbook-prod/theepicbook/
+*.tfvars
+
+# Ansible Vault and local secrets
+**/vault.yml
+**/vault.yaml
+.vault_pass
+*.vault
+.env
+.env.*
+!.env.example

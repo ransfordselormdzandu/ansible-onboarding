@@ -1,0 +1,21 @@
+---
+# EpicBook application configuration
+app_repo: "https://github.com/pravinmishraaws/theepicbook.git"
+app_dest: "/opt/epicbook"
+app_dir: "{{ app_dest }}"
+app_user: "ubuntu"
+app_port: 8080
+
+# PM2 configuration
+pm2_app_name: "epicbook"
+
+# Nginx configuration
+server_name: "44.204.60.131"
+
+# Amazon RDS MySQL configuration
+db_host: "epicbook-mysql.coj2oug2k68z.us-east-1.rds.amazonaws.com"
+db_name: "bookstore"
+db_user: "epicbook_admin"
+
+# Database password is stored in encrypted Ansible Vault
+db_password: "{{ vault_db_password }}"

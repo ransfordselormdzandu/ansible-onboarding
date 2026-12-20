@@ -1,0 +1,115 @@
+
+---
+- name: Install Node.js and npm
+  ansible.builtin.apt:
+    name:
+      - nodejs
+      - npm
+    state: present
+    update_cache: true
+
+- name: Create EpicBook application directory
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0755"
+
+- name: Clone EpicBook repository
+  ansible.builtin.git:
+    repo: https://github.com/pravinmishraaws/theepicbook.git
+    dest: "{{ app_dir }}"
+    version: main
+    update: true
+    force: true
+  become_user: "{{ app_user }}"
+  register: epicbook_git
+
+- name: Install application dependencies
+  community.general.npm:
+    path: "{{ app_dir }}"
+    state: present
+  become_user: "{{ app_user }}"
+  register: epicbook_npm
+
+- name: Configure EpicBook database connection
+  ansible.builtin.template:
+    src: config.json.j2
+    dest: "{{ app_dir }}/config/config.json"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0600"
+  no_log: true
+  register: epicbook_db_config
+
+- name: Install PM2 globally
+  community.general.npm:
+    name: pm2
+    global: true
+    state: present
+
+- name: Deploy PM2 ecosystem configuration
+  ansible.builtin.template:
+    src: ecosystem.config.js.j2
+    dest: "{{ app_dir }}/ecosystem.config.js"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+  register: epicbook_pm2_config
+
+- name: Import EpicBook database scripts
+  ansible.builtin.include_tasks: database.yml
+
+
+- name: Check if EpicBook is already managed by PM2
+  ansible.builtin.command: pm2 describe epicbook
+  become_user: "{{ app_user }}"
+  environment:
+    PM2_HOME: "/home/{{ app_user }}/.pm2"
+  register: epicbook_pm2_status
+  changed_when: false
+  failed_when: false
+
+- name: Start EpicBook using PM2
+  ansible.builtin.command: pm2 start ecosystem.config.js
+  args:
+    chdir: "{{ app_dir }}"
+  become_user: "{{ app_user }}"
+  environment:
+    PM2_HOME: "/home/{{ app_user }}/.pm2"
+  when: epicbook_pm2_status.rc != 0
+
+- name: Restart EpicBook when deployment changes
+  ansible.builtin.command: pm2 restart epicbook --update-env
+  args:
+    chdir: "{{ app_dir }}"
+  become_user: "{{ app_user }}"
+  environment:
+    PM2_HOME: "/home/{{ app_user }}/.pm2"
+  when:
+    - epicbook_pm2_status.rc == 0
+    - epicbook_git.changed or
+      epicbook_npm.changed or
+      epicbook_db_config.changed or
+      epicbook_pm2_config.changed
+
+- name: Configure PM2 to start after reboot
+  ansible.builtin.command:
+    argv:
+      - pm2
+      - startup
+      - systemd
+      - -u
+      - "{{ app_user }}"
+      - --hp
+      - "/home/{{ app_user }}"
+  args:
+    creates: "/etc/systemd/system/pm2-{{ app_user }}.service"
+
+- name: Save PM2 process list
+  ansible.builtin.command: pm2 save
+  become_user: "{{ app_user }}"
+  environment:
+    PM2_HOME: "/home/{{ app_user }}/.pm2"
+  changed_when: false

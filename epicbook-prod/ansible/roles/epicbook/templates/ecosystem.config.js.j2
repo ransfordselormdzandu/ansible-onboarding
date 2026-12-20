@@ -1,0 +1,16 @@
+
+module.exports = {
+  apps: [
+    {
+      name: "epicbook",
+      script: "server.js",
+      cwd: "{{ app_dir }}",
+      instances: 1,
+      exec_mode: "fork",
+      env: {
+        NODE_ENV: "production",
+        PORT: "{{ app_port }}"
+      }
+    }
+  ]
+};

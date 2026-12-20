@@ -1,0 +1,83 @@
+---
+# PLAY 1: Install and configure Nginx
+- name: Install and configure Nginx
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install Nginx, Git, and rsync
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - git
+          - rsync
+        state: present
+
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+# PLAY 2: Deploy Mini Finance website
+- name: Clone and deploy Mini Finance
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Clone Mini Finance repository
+      ansible.builtin.git:
+        repo: https://github.com/pravinmishraaws/mini_finance.git
+        dest: /opt/mini-finance
+        version: HEAD
+        update: true
+
+    - name: Synchronize website files
+      ansible.posix.synchronize:
+        src: /opt/mini-finance/
+        dest: /var/www/html/
+        recursive: true
+        delete: true
+        rsync_opts:
+          - "--exclude=.git"
+      delegate_to: "{{ inventory_hostname }}"
+      notify: Reload Nginx
+
+    - name: Set website ownership
+      ansible.builtin.file:
+        path: /var/www/html/
+        owner: www-data
+        group: www-data
+        recurse: true
+        state: directory
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+# PLAY 3: Verify deployment from controller
+- name: Verify Mini Finance deployment
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Check website HTTP response
+      ansible.builtin.uri:
+        url: "http://{{ hostvars[groups['web'][0]].ansible_host | default(groups['web'][0]) }}"
+        method: GET
+        status_code: 200
+      register: website_response
+
+    - name: Assert website is accessible
+      ansible.builtin.assert:
+        that:
+          - website_response.status == 200
+        success_msg: "Mini Finance website is accessible - HTTP 200"

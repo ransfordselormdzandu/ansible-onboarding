@@ -1,0 +1,25 @@
+
+{
+  "development": {
+    "username": {{ db_user | to_json }},
+    "password": {{ vault_db_password | to_json }},
+    "database": {{ db_name | to_json }},
+    "host": {{ db_host | to_json }},
+    "dialect": "mysql"
+  },
+  "test": {
+    "username": {{ db_user | to_json }},
+    "password": {{ vault_db_password | to_json }},
+    "database": {{ db_name | to_json }},
+    "host": {{ db_host | to_json }},
+    "dialect": "mysql"
+  },
+  "production": {
+    "username": {{ db_user | to_json }},
+    "password": {{ vault_db_password | to_json }},
+    "database": {{ db_name | to_json }},
+    "host": {{ db_host | to_json }},
+    "dialect": "mysql"
+  }
+}
+
