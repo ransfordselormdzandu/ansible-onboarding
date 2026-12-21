@@ -13,3 +13,8 @@
       - software-properties-common
       - mysql-client
     state: present
+
+- name: Remove temporary EpicBook risk test file
+  file:
+    path: /tmp/epicbook-risk-test
+    state: absent

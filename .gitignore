@@ -36,16 +36,13 @@ crash.log
 crash.*.log
 
 
-theepicbook/
-infra-epicbook/
-epicbook-prod/theepicbook/
-*.tfvars
 
-# Ansible Vault and local secrets
-**/vault.yml
-**/vault.yaml
-.vault_pass
-*.vault
-.env
-.env.*
-!.env.example
+# secrets and local files
+*.tfvars
+!*.tfvars.example
+*.backup
+.venv/
+.ansible/
+epicbook-prod/theepicbook/
+ansible-risk-review/reports/ansible-check-raw.txt
+epicbook-prod/ansible/inventory.ini

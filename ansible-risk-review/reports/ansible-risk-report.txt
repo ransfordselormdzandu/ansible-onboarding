@@ -1,0 +1,25 @@
+========================================
+Ansible Change Risk Review
+========================================
+Full Name: Ransford Selorm Dzandu
+Timestamp: 2026-12-20T12:23:12Z
+Playbook: /home/selormey_1/ansible-onboarding/epicbook-prod/ansible/site.yml
+Inventory: /home/selormey_1/ansible-onboarding/epicbook-prod/ansible/inventory.ini
+Mode: --check --diff dry run only
+
+[PASS] Dry run executed and produced a PLAY RECAP
+[FAIL] Recap shows unreachable=0 failed=1
+[PASS] No changed tasks detected
+[PASS] No service-restart tasks among the changes
+[PASS] No firewall tasks among the changes
+[PASS] No user/sudo tasks among the changes
+[PASS] No removal tasks among the changes
+
+Summary:
+PASS: 6
+WARN: 0
+FAIL: 1
+Overall Status: FAIL - risky changes present, do not apply without review
+Script Exit Code: 2
+Report File: /home/selormey_1/ansible-onboarding/ansible-risk-review/reports/ansible-risk-report.txt
+Raw Ansible Output: /home/selormey_1/ansible-onboarding/ansible-risk-review/reports/ansible-check-raw.txt

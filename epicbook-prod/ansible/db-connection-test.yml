@@ -1,0 +1,47 @@
+---
+- name: Test EpicBook database authentication
+  hosts: web
+  become: true
+
+  vars_files:
+    - group_vars/vault.yml
+    - group_vars/web.yml
+
+  tasks:
+    - name: Create temporary MySQL credentials file
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .cnf
+      register: mysql_test_file
+      no_log: true
+
+    - name: Test database connection
+      block:
+        - name: Write MySQL credentials
+          ansible.builtin.template:
+            src: roles/epicbook/templates/mysql-client.cnf.j2
+            dest: "{{ mysql_test_file.path }}"
+            mode: "0600"
+          no_log: true
+
+        - name: Test database authentication
+          ansible.builtin.command:
+            argv:
+              - mysql
+              - "--defaults-extra-file={{ mysql_test_file.path }}"
+              - -e
+              - "SHOW CREATE USER 'epicbook_admin'@'%';"
+          register: mysql_test_result
+          changed_when: false
+          no_log: true
+
+        - name: Display database identity
+          ansible.builtin.debug:
+            var: mysql_test_result.stdout
+
+      always:
+        - name: Remove temporary credentials file
+          ansible.builtin.file:
+            path: "{{ mysql_test_file.path }}"
+            state: absent
+          no_log: true

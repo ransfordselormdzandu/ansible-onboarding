@@ -1,5 +1,5 @@
 [web]
-epicbook ansible_host=44.204.60.131
+epicbook ansible_host=<SERVER_PUBLIC_IP>
  
 [web:vars]
 ansible_user=ubuntu

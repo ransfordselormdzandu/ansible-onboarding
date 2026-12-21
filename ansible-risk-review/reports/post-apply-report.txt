@@ -1,0 +1,9 @@
+========================================
+Ansible Change Risk Review
+========================================
+Full Name: Ransford Selorm Dzandu
+Timestamp: 2026-12-20T12:23:12Z
+Playbook: /home/selormey_1/ansible-onboarding/epicbook-prod/ansible/site.yml
+Inventory: /home/selormey_1/ansible-onboarding/epicbook-prod/ansible/inventory.ini
+Mode: --check --diff dry run only
+
